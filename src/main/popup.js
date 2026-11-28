@@ -370,6 +370,14 @@ function positionNearTray(win, trayBounds, dimensions, minimized) {
   win.setBounds({ x, y, width: dimensions.width, height: dimensions.height });
 }
 
+// The popup window is never hidden (only faded to opacity 0), so other topmost windows
+// opened meanwhile end up above it in the topmost band; re-assert the z-order on every show.
+function raiseToTop(w) {
+  if (!w || w.isDestroyed()) return;
+  w.setAlwaysOnTop(true, 'screen-saver');
+  w.moveTop();
+}
+
 function createPopupController({ onAction, onCancel } = {}) {
   let win = null;
   let isOpen = false;
@@ -395,11 +403,16 @@ function createPopupController({ onAction, onCancel } = {}) {
         contextIsolation: true,
         nodeIntegration: false,
         sandbox: true,
+        backgroundThrottling: false,
         preload: path.join(__dirname, 'popup-preload.js'),
       },
     });
     win.on('blur', () => {
-      if (!isPinned && !contextMenuOpen) closePopup();
+      if (isPinned && isOpen) {
+        raiseToTop(win);
+        return;
+      }
+      if (!contextMenuOpen) closePopup();
     });
     win.webContents.on('context-menu', (event, params) => {
       if (!params.isEditable) return;
@@ -437,10 +450,15 @@ function createPopupController({ onAction, onCancel } = {}) {
     if (onCancel) onCancel();
   });
 
+  // rAF can stall for a long time while the faded-out window is treated as occluded,
+  // so never let it hold the popup back for more than a frame or two.
   function waitForPaint(w) {
-    return w.webContents.executeJavaScript(
-      'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))'
-    );
+    return Promise.race([
+      w.webContents.executeJavaScript(
+        'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))'
+      ).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 50)),
+    ]);
   }
 
   async function render(args, trayBounds) {
@@ -471,25 +489,30 @@ function createPopupController({ onAction, onCancel } = {}) {
     await render(args, trayBounds);
     const w = ensureWindow();
 
-    w.setAlwaysOnTop(true);
     w.setIgnoreMouseEvents(false);
     if (!w.isVisible()) w.show();
+    raiseToTop(w);
     w.setOpacity(1);
     w.focus();
     isOpen = true;
   }
 
+  let opening = null;
+
   async function toggle(args, trayBounds) {
+    if (opening) return opening;
     if (isOpen) {
       closePopup();
       return;
     }
-    await openPopup(args, trayBounds);
+    opening = openPopup(args, trayBounds).finally(() => { opening = null; });
+    return opening;
   }
 
   async function open(args, trayBounds) {
     if (isOpen) {
       await render(args, trayBounds);
+      raiseToTop(win);
       return;
     }
     await openPopup(args, trayBounds);
@@ -506,6 +529,8 @@ function createPopupController({ onAction, onCancel } = {}) {
   function destroy() {
     if (win && !win.isDestroyed()) win.destroy();
   }
+
+  ensureWindow().loadURL('about:blank').catch(() => {});
 
   return { toggle, open, updateIfVisible, hide, destroy };
 }
