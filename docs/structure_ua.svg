@@ -51,9 +51,10 @@
     <text x="640" y="106" text-anchor="middle">Anthropic API</text>
   </g>
   <g class="box">
-    <rect x="810" y="55" width="230" height="72" rx="6" />
-    <text x="925" y="86" text-anchor="middle">Знімок використання</text>
-    <text x="925" y="106" text-anchor="middle">five_hour %, seven_day %</text>
+    <rect x="810" y="55" width="270" height="92" rx="6" />
+    <text x="945" y="86" text-anchor="middle">Знімок використання</text>
+    <text x="945" y="106" text-anchor="middle">five_hour %, seven_day %</text>
+    <text x="945" y="126" text-anchor="middle">+ пропозиції скидання, раз на 30 хв</text>
   </g>
 
   <path class="arrow" marker-end="url(#arrow)" d="M210,91 L270,91" />
@@ -89,31 +90,34 @@
   <text x="740" y="175" text-anchor="middle" class="edge-label">новіший expiresAt переможе</text>
 
   <g class="box">
-    <rect x="790" y="330" width="200" height="72" rx="6" />
+    <rect x="790" y="330" width="200" height="92" rx="6" />
     <text x="890" y="361" text-anchor="middle">Іконка в треї</text>
     <text x="890" y="381" text-anchor="middle">горизонт. чи вертик.</text>
   </g>
 
   <g class="box">
-    <rect x="1000" y="330" width="200" height="72" rx="6" />
+    <rect x="1000" y="330" width="200" height="92" rx="6" />
     <text x="1100" y="361" text-anchor="middle">Тултип</text>
     <text x="1100" y="381" text-anchor="middle">точний %, час оновлення</text>
+    <text x="1100" y="401" text-anchor="middle">+ термін пропозиції</text>
   </g>
 
   <g class="box">
-    <rect x="1230" y="330" width="220" height="72" rx="6" />
+    <rect x="1230" y="330" width="220" height="92" rx="6" />
     <text x="1340" y="361" text-anchor="middle">Попап</text>
     <text x="1340" y="381" text-anchor="middle">лівий клік, збільшений вигляд</text>
+    <text x="1340" y="401" text-anchor="middle">+ картка пропозиції</text>
   </g>
 
   <g class="box">
-    <rect x="1470" y="330" width="240" height="72" rx="6" />
+    <rect x="1470" y="330" width="240" height="92" rx="6" />
     <text x="1590" y="361" text-anchor="middle">Сповіщення</text>
     <text x="1590" y="381" text-anchor="middle">вперше понад 51/81/99/100%</text>
+    <text x="1590" y="401" text-anchor="middle">нова чи спливає пропозиція</text>
   </g>
 
-  <path class="arrow" marker-end="url(#arrow)" d="M880,127 L890,330" />
-  <path class="arrow" marker-end="url(#arrow)" d="M920,127 L1100,330" />
-  <path class="arrow" marker-end="url(#arrow)" d="M960,127 L1340,330" />
-  <path class="arrow" marker-end="url(#arrow)" d="M1000,127 L1590,330" />
+  <path class="arrow" marker-end="url(#arrow)" d="M880,147 L890,330" />
+  <path class="arrow" marker-end="url(#arrow)" d="M920,147 L1100,330" />
+  <path class="arrow" marker-end="url(#arrow)" d="M960,147 L1340,330" />
+  <path class="arrow" marker-end="url(#arrow)" d="M1000,147 L1590,330" />
 </svg>

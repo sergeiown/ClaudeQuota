@@ -51,9 +51,10 @@
     <text x="640" y="106" text-anchor="middle">Anthropic API</text>
   </g>
   <g class="box">
-    <rect x="810" y="55" width="230" height="72" rx="6" />
-    <text x="925" y="86" text-anchor="middle">Usage snapshot</text>
-    <text x="925" y="106" text-anchor="middle">five_hour %, seven_day %</text>
+    <rect x="810" y="55" width="270" height="92" rx="6" />
+    <text x="945" y="86" text-anchor="middle">Usage snapshot</text>
+    <text x="945" y="106" text-anchor="middle">five_hour %, seven_day %</text>
+    <text x="945" y="126" text-anchor="middle">+ free reset offers, every 30 min</text>
   </g>
 
   <path class="arrow" marker-end="url(#arrow)" d="M210,91 L270,91" />
@@ -89,31 +90,34 @@
   <text x="700" y="175" text-anchor="middle" class="edge-label">newer expiresAt wins</text>
 
   <g class="box">
-    <rect x="790" y="330" width="200" height="72" rx="6" />
+    <rect x="790" y="330" width="200" height="92" rx="6" />
     <text x="890" y="361" text-anchor="middle">Tray icon</text>
     <text x="890" y="381" text-anchor="middle">horizontal or vertical</text>
   </g>
 
   <g class="box">
-    <rect x="1000" y="330" width="160" height="72" rx="6" />
+    <rect x="1000" y="330" width="160" height="92" rx="6" />
     <text x="1080" y="361" text-anchor="middle">Tooltip</text>
     <text x="1080" y="381" text-anchor="middle">exact %, reset time</text>
+    <text x="1080" y="401" text-anchor="middle">+ reset offer deadline</text>
   </g>
 
   <g class="box">
-    <rect x="1190" y="330" width="180" height="72" rx="6" />
+    <rect x="1190" y="330" width="180" height="92" rx="6" />
     <text x="1280" y="361" text-anchor="middle">Popup</text>
     <text x="1280" y="381" text-anchor="middle">left-click, enlarged view</text>
+    <text x="1280" y="401" text-anchor="middle">+ reset offer card</text>
   </g>
 
   <g class="box">
-    <rect x="1400" y="330" width="200" height="72" rx="6" />
-    <text x="1500" y="361" text-anchor="middle">Notification</text>
-    <text x="1500" y="381" text-anchor="middle">first time past 51/81/99/100%</text>
+    <rect x="1396" y="330" width="220" height="92" rx="6" />
+    <text x="1506" y="361" text-anchor="middle">Notification</text>
+    <text x="1506" y="381" text-anchor="middle">first time past 51/81/99/100%</text>
+    <text x="1506" y="401" text-anchor="middle">new or expiring reset offer</text>
   </g>
 
-  <path class="arrow" marker-end="url(#arrow)" d="M880,127 L890,330" />
-  <path class="arrow" marker-end="url(#arrow)" d="M920,127 L1080,330" />
-  <path class="arrow" marker-end="url(#arrow)" d="M960,127 L1280,330" />
-  <path class="arrow" marker-end="url(#arrow)" d="M1000,127 L1500,330" />
+  <path class="arrow" marker-end="url(#arrow)" d="M880,147 L890,330" />
+  <path class="arrow" marker-end="url(#arrow)" d="M920,147 L1080,330" />
+  <path class="arrow" marker-end="url(#arrow)" d="M960,147 L1280,330" />
+  <path class="arrow" marker-end="url(#arrow)" d="M1000,147 L1506,330" />
 </svg>
