@@ -13,9 +13,14 @@ const OAUTH_CLIENT_ID = '9d1c250a-e61b-44d9-88ed-5944d1962f5e';
 
 const ANTHROPIC_BETA_HEADER = 'oauth-2025-04-20';
 
-const USER_AGENT = 'claude-code/2.1.220';
+// Free limit-reset offers (cedar_ember) are only returned to requests that identify as the CLI.
+const USER_AGENT = 'claude-cli/2.1.352 (external, cli)';
 
 const POLL_MIN_INTERVAL_MS = 180_000;
+
+const RESET_OFFER_CHECK_INTERVAL_MS = 30 * 60_000;
+
+const CLAUDE_USAGE_PAGE_URL = 'https://claude.ai/settings/usage';
 
 const TOKEN_REFRESH_SKEW_MS = 5 * 60_000;
 
@@ -30,6 +35,8 @@ module.exports = {
   ANTHROPIC_BETA_HEADER,
   USER_AGENT,
   POLL_MIN_INTERVAL_MS,
+  RESET_OFFER_CHECK_INTERVAL_MS,
+  CLAUDE_USAGE_PAGE_URL,
   TOKEN_REFRESH_SKEW_MS,
   CREDENTIALS_PATH,
   REPO_URL,

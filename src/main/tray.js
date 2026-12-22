@@ -3,13 +3,22 @@
 
 'use strict';
 
-const { Tray, nativeImage, screen } = require('electron');
+const { Tray, nativeImage, screen, shell } = require('electron');
 
 const { renderFractionIcon, renderColumnsIcon, renderStatusIcon } = require('../icon/render');
 const { buildTrayMenu } = require('./menu');
-const { formatHeaderDate, formatTooltipHeader, formatUsageLine, formatCountdown } = require('./format');
+const {
+  formatHeaderDate,
+  formatTooltipHeader,
+  formatUsageLine,
+  formatCountdown,
+  formatOfferDeadline,
+  buildOfferCard,
+} = require('./format');
 const { createPopupController } = require('./popup');
 const { createThresholdNotifier } = require('./notifier');
+const { createOfferNotifier } = require('./offer-notifier');
+const { CLAUDE_USAGE_PAGE_URL } = require('./constants');
 
 const RENDER_FN_BY_STYLE = {
   bars: renderFractionIcon,
@@ -51,6 +60,8 @@ function createTrayController({
   onToggleAutoLaunch,
   getNotificationsEnabled,
   onToggleNotifications,
+  getResetOffersEnabled,
+  onToggleResetOffers,
   getDisplayStyle,
   onToggleDisplayStyle,
   onAbout,
@@ -71,10 +82,15 @@ function createTrayController({
   const popup = createPopupController({
     onAction: (payload) => { if (onRetryAction) onRetryAction(lastStatusKind, payload); },
     onCancel: () => { if (onCancelAction) onCancelAction(lastStatusKind); },
+    onOpenUsagePage: () => shell.openExternal(CLAUDE_USAGE_PAGE_URL),
   });
   const notifier = createThresholdNotifier({
     onClick: () => popup.toggle(buildPopupArgs(), tray.getBounds()),
     getIsDark: () => currentIsDark,
+    isEnabled: getNotificationsEnabled,
+  });
+  const offerNotifier = createOfferNotifier({
+    onClick: () => popup.open(buildPopupArgs(), tray.getBounds()),
     isEnabled: getNotificationsEnabled,
   });
 
@@ -90,6 +106,12 @@ function createTrayController({
         onToggleNotifications: () => {
           onToggleNotifications();
           rebuildMenu();
+        },
+        resetOffersEnabled: getResetOffersEnabled(),
+        onToggleResetOffers: () => {
+          onToggleResetOffers();
+          rebuildMenu();
+          if (lastSnapshot) showSnapshot(lastSnapshot);
         },
         displayStyle: getDisplayStyle(),
         onToggleDisplayStyle: () => {
@@ -113,6 +135,12 @@ function createTrayController({
     return usageWindow ? formatCountdown(usageWindow.resetsAt) : 'no data';
   }
 
+  function currentOffer() {
+    if (!getResetOffersEnabled()) return null;
+    const offers = lastSnapshot && lastSnapshot.resetOffers;
+    return offers && offers.length > 0 ? offers[0] : null;
+  }
+
   function buildPopupArgs() {
     if (lastSnapshot) {
       const numerator = lastSnapshot.fiveHour ? lastSnapshot.fiveHour.utilization : 0;
@@ -127,6 +155,7 @@ function createTrayController({
         lineOne: resetPhrase(lastSnapshot.fiveHour),
         lineTwo: resetPhrase(lastSnapshot.sevenDay),
         hasData: true,
+        offer: buildOfferCard(currentOffer()),
       };
     }
     const action = getAction ? getAction(lastStatusKind) : null;
@@ -170,9 +199,13 @@ function createTrayController({
     const fiveHourText = formatUsageLine('5h', snapshot.fiveHour);
     const sevenDayText = formatUsageLine('7d', snapshot.sevenDay);
 
-    tray.setToolTip(`${header}\n${fiveHourText}\n${sevenDayText}`);
+    const offer = currentOffer();
+    const offerText = offer ? `\nFree reset until ${formatOfferDeadline(offer.endsAt)}` : '';
+
+    tray.setToolTip(`${header}\n${fiveHourText}\n${sevenDayText}${offerText}`);
     popup.updateIfVisible(buildPopupArgs(), tray.getBounds());
     notifier.check(snapshot);
+    if (getResetOffersEnabled()) offerNotifier.check(snapshot.resetOffers);
   }
 
   function showStatus(kind) {

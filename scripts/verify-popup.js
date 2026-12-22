@@ -14,7 +14,13 @@ const LONG_LINE_TWO = 'expires in 18h 40m (09:10)';
 const SHORT_LINE_ONE = 'resets in 1h (20:50)';
 const SHORT_LINE_TWO = 'resets in 1d 4h';
 
+const OFFER = { title: 'Free limit reset available', detail: 'Use by 25 December, 09:59 - clears your 5-hour and weekly limits' };
+
 const CASES = [
+  { name: 'bars-offer-light', style: 'bars', isDark: false, numerator: 6, denominator: 7, lineOne: LONG_LINE_ONE, lineTwo: SHORT_LINE_TWO, hasData: true, offer: OFFER },
+  { name: 'bars-offer-dark', style: 'bars', isDark: true, numerator: 6, denominator: 7, lineOne: LONG_LINE_ONE, lineTwo: SHORT_LINE_TWO, hasData: true, offer: OFFER },
+  { name: 'columns-offer-light', style: 'columns', isDark: false, numerator: 6, denominator: 7, lineOne: LONG_LINE_ONE, lineTwo: SHORT_LINE_TWO, hasData: true, offer: OFFER },
+  { name: 'columns-offer-dark', style: 'columns', isDark: true, numerator: 6, denominator: 7, lineOne: LONG_LINE_ONE, lineTwo: SHORT_LINE_TWO, hasData: true, offer: OFFER },
   { name: 'bars-light', style: 'bars', isDark: false, numerator: 42, denominator: 87, lineOne: LONG_LINE_ONE, lineTwo: LONG_LINE_TWO, hasData: true },
   { name: 'bars-dark', style: 'bars', isDark: true, numerator: 42, denominator: 87, lineOne: LONG_LINE_ONE, lineTwo: LONG_LINE_TWO, hasData: true },
   { name: 'columns-light', style: 'columns', isDark: false, numerator: 42, denominator: 87, lineOne: LONG_LINE_ONE, lineTwo: LONG_LINE_TWO, hasData: true },
@@ -59,6 +65,7 @@ app.whenReady().then(async () => {
       actionLabel: c.actionLabel || null,
       actionDisabled: c.actionDisabled || false,
       actionCancelable: c.actionCancelable || false,
+      offer: c.offer || null,
     };
     const dimensions = computeDimensions(args);
     win.setBounds({ x: 0, y: 0, width: dimensions.width, height: dimensions.height });

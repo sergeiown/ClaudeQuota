@@ -56,6 +56,33 @@ function formatCountdown(resetsAtIso) {
   return `resets in ${totalDays}d${hourPart}`;
 }
 
+function formatOfferDeadline(endsAtIso) {
+  const d = new Date(endsAtIso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${hhmm(d)}`;
+}
+
+function describeOfferClears(clears) {
+  const fiveHour = clears.includes('five_hour');
+  const weekly = clears.includes('seven_day');
+  if (fiveHour && weekly) return 'clears your 5-hour and weekly limits';
+  if (weekly) return 'clears your weekly limit';
+  if (fiveHour) return 'clears your 5-hour limit';
+  return null;
+}
+
+function formatOfferTitle(offer) {
+  return offer.resetsLeft > 1 ? `${offer.resetsLeft} free limit resets available` : 'Free limit reset available';
+}
+
+function buildOfferCard(offer) {
+  if (!offer) return null;
+  const clears = describeOfferClears(offer.clears);
+  return {
+    title: formatOfferTitle(offer),
+    detail: `Use by ${formatOfferDeadline(offer.endsAt)}${clears ? ` - ${clears}` : ''}`,
+  };
+}
+
 function formatUsageLine(label, window) {
   return window ? `${label}: ${window.utilization}% - ${formatCountdown(window.resetsAt)}` : `${label}: no data`;
 }
@@ -65,4 +92,8 @@ module.exports = {
   formatTooltipHeader,
   formatCountdown,
   formatUsageLine,
+  formatOfferDeadline,
+  describeOfferClears,
+  formatOfferTitle,
+  buildOfferCard,
 };

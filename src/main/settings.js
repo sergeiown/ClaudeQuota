@@ -49,8 +49,34 @@ function setNotificationsEnabled(enabled) {
   writeSettings({ notificationsEnabled: enabled });
 }
 
+function getResetOffersEnabled() {
+  const value = readSettings().resetOffersEnabled;
+  return typeof value === 'boolean' ? value : true;
+}
+
+function setResetOffersEnabled(enabled) {
+  writeSettings({ resetOffersEnabled: enabled });
+}
+
+const MAX_NOTIFIED_OFFER_KEYS = 20;
+
+function getNotifiedOfferKeys() {
+  const value = readSettings().notifiedOfferKeys;
+  return Array.isArray(value) ? value : [];
+}
+
+function addNotifiedOfferKey(key) {
+  const keys = getNotifiedOfferKeys().filter((k) => k !== key);
+  keys.push(key);
+  writeSettings({ notifiedOfferKeys: keys.slice(-MAX_NOTIFIED_OFFER_KEYS) });
+}
+
 module.exports = {
   DISPLAY_STYLES,
+  getNotifiedOfferKeys,
+  addNotifiedOfferKey,
+  getResetOffersEnabled,
+  setResetOffersEnabled,
   getDisplayStyle,
   setDisplayStyle,
   getNotificationsEnabled,

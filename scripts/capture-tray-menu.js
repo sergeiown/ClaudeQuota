@@ -124,11 +124,13 @@ app.whenReady().then(async () => {
       onToggleAutoLaunch: () => {},
       notificationsEnabled: true,
       onToggleNotifications: () => {},
+      resetOffersEnabled: true,
+      onToggleResetOffers: () => {},
       displayStyle: 'bars',
       onToggleDisplayStyle: () => {},
-      onOpenLog: () => {},
       onAbout: () => {},
       onQuit: () => {},
+      isDark,
     });
     tray.setContextMenu(menu);
     const trayBounds = tray.getBounds();

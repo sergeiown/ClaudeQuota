@@ -48,16 +48,20 @@ const MINI_COLUMNS_HEIGHT = 185;
 
 const MINI_RIGHT_MARGIN = 16;
 
-function computeDimensions({ style, minimized }) {
+const OFFER_EXTRA_HEIGHT = 120;
+const OFFER_EXTRA_HEIGHT_COLUMNS = 145;
+
+function computeDimensions({ style, minimized, offer }) {
   const isColumns = style === 'columns';
   if (minimized) {
     return isColumns
       ? { width: MINI_COLUMNS_WIDTH, height: MINI_COLUMNS_HEIGHT }
       : { width: MINI_BARS_WIDTH, height: MINI_BARS_HEIGHT };
   }
+  const extra = offer ? (isColumns ? OFFER_EXTRA_HEIGHT_COLUMNS : OFFER_EXTRA_HEIGHT) : 0;
   return isColumns
-    ? { width: COLUMNS_WIDTH, height: COLUMNS_HEIGHT }
-    : { width: BARS_WIDTH, height: BARS_HEIGHT };
+    ? { width: COLUMNS_WIDTH, height: COLUMNS_HEIGHT + extra }
+    : { width: BARS_WIDTH, height: BARS_HEIGHT + extra };
 }
 
 function escapeHtml(text) {
@@ -88,13 +92,14 @@ function buildBlock({ imgClass, image, percentText, overlayClass, resetLine, not
 
 function buildHtml({
   numerator, denominator, style, isDark, headerTitle, headerDetail, lineOne, lineTwo, hasData, pinned, minimized,
-  actionMode, actionLabel, actionDisabled, actionCancelable,
+  actionMode, actionLabel, actionDisabled, actionCancelable, offer,
 }) {
   const renderFn = RENDER_FN_BY_STYLE[style] || renderBarPreview;
   const imageOne = renderFn({ percent: numerator, variant: 'five-hour', isDark }).toString('base64');
   const imageTwo = renderFn({ percent: denominator, variant: 'seven-day', isDark }).toString('base64');
   const isColumns = style === 'columns';
   const showNotes = hasData && !minimized;
+  const showOffer = !!offer && hasData && !minimized;
 
   const titleColor = isDark ? 'rgba(244, 244, 245, 0.92)' : 'rgba(26, 26, 26, 0.85)';
   const detailColor = isDark ? 'rgba(244, 244, 245, 0.72)' : 'rgba(26, 26, 26, 0.68)';
@@ -107,8 +112,8 @@ function buildHtml({
     ? 'linear-gradient(160deg, rgba(46,46,50,0.97), rgba(24,24,27,0.96))'
     : 'linear-gradient(160deg, rgba(255,255,255,0.97), rgba(240,241,245,0.95))';
   const miniGradient = isDark
-    ? 'linear-gradient(160deg, rgba(46,46,50,0.55), rgba(24,24,27,0.5))'
-    : 'linear-gradient(160deg, rgba(255,255,255,0.55), rgba(240,241,245,0.5))';
+    ? 'linear-gradient(160deg, rgba(46,46,50,0.88), rgba(24,24,27,0.85))'
+    : 'linear-gradient(160deg, rgba(255,255,255,0.88), rgba(240,241,245,0.85))';
   const shadow = isDark
     ? '0 12px 32px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.4)'
     : '0 12px 32px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.12)';
@@ -221,6 +226,21 @@ function buildHtml({
   body.mini .detail-reset { font-size: 12px; }
   .detail-note { margin-top: 3px; font-size: 11.5px; color: ${noteColor}; line-height: 1.35; }
   .footer-note { margin-top: 16px; max-width: 340px; text-align: center; font-size: 11px; color: ${noteColor}; line-height: 1.35; }
+  .offer-card {
+    margin-top: 14px;
+    width: 320px;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid ${isDark ? 'rgba(90,169,255,0.45)' : 'rgba(26,115,232,0.35)'};
+    background: ${isDark ? 'rgba(90,169,255,0.12)' : 'rgba(26,115,232,0.07)'};
+    text-align: center;
+  }
+  .offer-title { font-size: 13.5px; font-weight: 700; color: ${pinAccent}; }
+  .offer-detail { margin-top: 2px; font-size: 11.5px; color: ${detailColor}; line-height: 1.35; }
+  .offer-actions { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .offer-actions .offer-btn { margin-top: 0; padding: 6px 14px; font-size: 12px; }
+  .offer-hint { font-size: 11px; color: ${noteColor}; }
   .pin-btn {
     position: absolute;
     top: 10px;
@@ -298,6 +318,15 @@ function buildHtml({
     ${headerDetail ? `<div class="header-detail">${escapeHtml(headerDetail)}</div>` : ''}
   </div>` : ''}
   ${content}
+  ${showOffer ? `
+  <div class="offer-card">
+    <div class="offer-title">${escapeHtml(offer.title)}</div>
+    <div class="offer-detail">${escapeHtml(offer.detail)}</div>
+    <div class="offer-actions">
+      <button class="action-btn offer-btn" id="offerBtn">Open claude.ai</button>
+      <span class="offer-hint">or /limit-reset in Claude Code</span>
+    </div>
+  </div>` : ''}
   ${showNotes ? `<div class="footer-note">${escapeHtml(FOOTER_NOTE)}</div>` : ''}
   ${actionMode === 'input' ? `
   <div class="action-row">
@@ -339,6 +368,12 @@ function buildHtml({
         if (e.key === 'Enter' && window.popupApi) window.popupApi.triggerAction(actionInput.value);
       });
     }
+    const offerBtn = document.getElementById('offerBtn');
+    if (offerBtn) {
+      offerBtn.addEventListener('click', () => {
+        if (window.popupApi) window.popupApi.openUsagePage();
+      });
+    }
     const actionCancelBtn = document.getElementById('actionCancelBtn');
     if (actionCancelBtn) {
       actionCancelBtn.addEventListener('click', () => {
@@ -378,7 +413,7 @@ function raiseToTop(w) {
   w.moveTop();
 }
 
-function createPopupController({ onAction, onCancel } = {}) {
+function createPopupController({ onAction, onCancel, onOpenUsagePage } = {}) {
   let win = null;
   let isOpen = false;
   let isPinned = false;
@@ -448,6 +483,10 @@ function createPopupController({ onAction, onCancel } = {}) {
 
   ipcMain.on('popup:cancel-action', () => {
     if (onCancel) onCancel();
+  });
+
+  ipcMain.on('popup:open-usage-page', () => {
+    if (onOpenUsagePage) onOpenUsagePage();
   });
 
   // rAF can stall for a long time while the faded-out window is treated as occluded,

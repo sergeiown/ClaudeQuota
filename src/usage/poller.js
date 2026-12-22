@@ -8,7 +8,7 @@ const { refreshAccessToken } = require('./oauth');
 const { fetchUsage } = require('./client');
 const { isExpiringSoon, isRefreshTokenExpired } = require('./tokens');
 const { CredentialsError, RefreshError, UsageHttpError } = require('./errors');
-const { POLL_MIN_INTERVAL_MS, TOKEN_REFRESH_SKEW_MS } = require('../main/constants');
+const { POLL_MIN_INTERVAL_MS, TOKEN_REFRESH_SKEW_MS, RESET_OFFER_CHECK_INTERVAL_MS } = require('../main/constants');
 
 const CREDENTIALS_RECHECK_MS = 60_000;
 
@@ -33,6 +33,8 @@ function createUsagePoller({ onSnapshot, onStatus }) {
   let consecutiveNetworkFailures = 0;
   let knownBadRefreshToken = null;
   let loggedFirstRateLimit = false;
+  let lastOffersCheckAt = 0;
+  let lastResetOffers = [];
 
   function schedule(delayMs) {
     if (stopped) return;
@@ -116,8 +118,13 @@ function createUsagePoller({ onSnapshot, onStatus }) {
   }
 
   async function pollUsageOnce(tokens, isRetryAfterForcedRefresh = false) {
+    const withOffers = Date.now() - lastOffersCheckAt >= RESET_OFFER_CHECK_INTERVAL_MS;
+    // Marked before the request so a failing offers query can't turn every regular poll into one.
+    if (withOffers) lastOffersCheckAt = Date.now();
     try {
-      const snapshot = await fetchUsage(tokens.accessToken);
+      const snapshot = await fetchUsage(tokens.accessToken, { withOffers });
+      if (withOffers) lastResetOffers = snapshot.resetOffers;
+      snapshot.resetOffers = lastResetOffers.filter((o) => new Date(o.endsAt).getTime() > Date.now());
       lastSuccessfulUsageFetchAt = Date.now();
       consecutiveUsageFailures = 0;
       consecutiveNetworkFailures = 0;
@@ -141,6 +148,7 @@ function createUsagePoller({ onSnapshot, onStatus }) {
             expiresAt: refreshed.expiresAt,
           };
           await saveRefreshedTokens(newTokens);
+          if (withOffers) lastOffersCheckAt = 0;
           await pollUsageOnce(newTokens, true);
           return;
         } catch {

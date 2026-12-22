@@ -10,7 +10,7 @@ const path = require('path');
 const { getActiveTokens } = require('../src/usage/credentials');
 const { fetchUsage } = require('../src/usage/client');
 const { buildHtml, computeDimensions } = require('../src/main/popup');
-const { formatHeaderDate, formatCountdown } = require('../src/main/format');
+const { formatHeaderDate, formatCountdown, buildOfferCard } = require('../src/main/format');
 
 const OUT_DIR = path.join(__dirname, '..', 'docs');
 const PAGE_BG = { light: '#ffffff', dark: '#0d1117' };
@@ -28,6 +28,7 @@ async function buildArgs(snapshot, isDark) {
     hasData: true,
     pinned: false,
     minimized: false,
+    offer: buildOfferCard(snapshot.resetOffers[0]),
   };
 }
 
@@ -49,7 +50,7 @@ async function capture(win, args, bg, outPath) {
 
 app.whenReady().then(async () => {
   const tokens = await getActiveTokens();
-  const snapshot = await fetchUsage(tokens.accessToken);
+  const snapshot = await fetchUsage(tokens.accessToken, { withOffers: true });
   if (!snapshot.fiveHour || !snapshot.sevenDay) {
     throw new Error('live usage response missing five_hour/seven_day - cannot build a real screenshot');
   }

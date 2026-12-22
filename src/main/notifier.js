@@ -10,19 +10,26 @@ const { formatCountdown } = require('./format');
 const THRESHOLDS = [51, 81, 99, 100];
 const VARIANT_BY_KEY = { fiveHour: 'five-hour', sevenDay: 'seven-day' };
 
+function capitalize(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// The collapsed Action Center entry shows the title in full but cuts the body after ~40 chars.
 function messageFor(windowLabel, threshold, utilization, resetsAt) {
-  if (threshold >= 100) return `${windowLabel} limit fully used - ${formatCountdown(resetsAt)}.`;
-  if (threshold >= 99) return `${windowLabel} usage is almost maxed out (${utilization}%).`;
-  if (threshold >= 81) return `${windowLabel} usage is getting close to the limit (${utilization}%).`;
-  return `${windowLabel} usage just passed the halfway point (${utilization}%).`;
+  if (threshold >= 100) return { title: `${windowLabel} limit reached`, body: capitalize(formatCountdown(resetsAt)) };
+  const title = `${windowLabel} usage at ${utilization}%`;
+  if (threshold >= 99) return { title, body: 'Almost maxed out' };
+  if (threshold >= 81) return { title, body: 'Getting close to the limit' };
+  return { title, body: 'Past the halfway point' };
 }
 
 function notify(windowLabel, key, threshold, usageWindow, isDark, onClick) {
   if (!Notification.isSupported()) return;
   const iconBuffer = renderNotificationIcon({ percent: usageWindow.utilization, variant: VARIANT_BY_KEY[key], isDark });
+  const { title, body } = messageFor(windowLabel, threshold, usageWindow.utilization, usageWindow.resetsAt);
   const notification = new Notification({
-    title: 'ClaudeQuota',
-    body: messageFor(windowLabel, threshold, usageWindow.utilization, usageWindow.resetsAt),
+    title,
+    body,
     icon: nativeImage.createFromBuffer(iconBuffer),
   });
   if (onClick) notification.on('click', onClick);

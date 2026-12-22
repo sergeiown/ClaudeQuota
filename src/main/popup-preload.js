@@ -11,4 +11,5 @@ contextBridge.exposeInMainWorld('popupApi', {
   triggerAction: (payload) => ipcRenderer.send('popup:action', payload),
   readClipboard: () => ipcRenderer.invoke('popup:read-clipboard'),
   cancelAction: () => ipcRenderer.send('popup:cancel-action'),
+  openUsagePage: () => ipcRenderer.send('popup:open-usage-page'),
 });

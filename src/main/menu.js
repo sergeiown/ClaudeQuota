@@ -15,6 +15,8 @@ function buildTrayMenu({
   onToggleAutoLaunch,
   notificationsEnabled,
   onToggleNotifications,
+  resetOffersEnabled,
+  onToggleResetOffers,
   displayStyle,
   onToggleDisplayStyle,
   onAbout,
@@ -34,6 +36,12 @@ function buildTrayMenu({
       type: 'checkbox',
       checked: notificationsEnabled,
       click: onToggleNotifications,
+    },
+    {
+      label: 'Show limit reset offers',
+      type: 'checkbox',
+      checked: resetOffersEnabled,
+      click: onToggleResetOffers,
     },
     {
       label: `Style: ${isColumns ? 'Columns' : 'Bars'}`,

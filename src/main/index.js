@@ -10,7 +10,14 @@ const { createUsagePoller } = require('../usage/poller');
 const { createTrayController } = require('./tray');
 const { createAuthFlowController } = require('./auth-flow');
 const { isAutoLaunchEnabled, setAutoLaunchEnabled, enableAutoLaunchOnFirstRun } = require('./autostart');
-const { getDisplayStyle, setDisplayStyle, getNotificationsEnabled, setNotificationsEnabled } = require('./settings');
+const {
+  getDisplayStyle,
+  setDisplayStyle,
+  getNotificationsEnabled,
+  setNotificationsEnabled,
+  getResetOffersEnabled,
+  setResetOffersEnabled,
+} = require('./settings');
 const { showAboutDialog } = require('./about');
 const { initAutoUpdater, quitOrInstall } = require('./updater');
 
@@ -46,6 +53,8 @@ function bootstrap() {
     onToggleAutoLaunch: () => setAutoLaunchEnabled(!isAutoLaunchEnabled()),
     getNotificationsEnabled,
     onToggleNotifications: () => setNotificationsEnabled(!getNotificationsEnabled()),
+    getResetOffersEnabled,
+    onToggleResetOffers: () => setResetOffersEnabled(!getResetOffersEnabled()),
     getDisplayStyle,
     onToggleDisplayStyle: () => setDisplayStyle(getDisplayStyle() === 'bars' ? 'columns' : 'bars'),
     onAbout: showAboutDialog,
@@ -67,6 +76,7 @@ function bootstrap() {
       log.info('usage snapshot', {
         fiveHour: snapshot.fiveHour && snapshot.fiveHour.utilization,
         sevenDay: snapshot.sevenDay && snapshot.sevenDay.utilization,
+        resetOffers: (snapshot.resetOffers || []).map((o) => `${o.id} x${o.resetsLeft} until ${o.endsAt}`),
       });
       tray.showSnapshot(snapshot);
       authFlow.reset();
